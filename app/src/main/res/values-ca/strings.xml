@@ -23,4 +23,6 @@
     <string name="email_vacio">Introdueix un correu electrònic</string>
     <string name="sin_marcador">No hi ha cap aplicació per marcar el número</string>
     <string name="sin_app_email">No hi ha cap aplicació de correu electrònic</string>
+    <string name="error_base_datos">No s\'ha pogut accedir a la base de dades</string>
+    <string name="contacto_no_encontrado">El contacte ja no és a l\'agenda</string>
 </resources>

@@ -1,15 +1,14 @@
 package com.example.agenda
 
-import java.io.Serializable
-
 class Contacto(
     val nombre: String,
     val apellido: String,
     val telefono: String,
     val correo: String,
     val direccion: String,
-    val fechaN: String
-) : Serializable {
+    val fechaN: String,
+    val id: Long = 0L
+) {
     fun nombreCompleto(): String {
         if (apellido.isEmpty()) {
             return nombre

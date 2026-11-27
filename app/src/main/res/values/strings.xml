@@ -24,4 +24,6 @@
     <string name="email_vacio">Introduce un correo electrónico</string>
     <string name="sin_marcador">No hay una aplicación para marcar el número</string>
     <string name="sin_app_email">No hay una aplicación de correo electrónico</string>
+    <string name="error_base_datos">No se ha podido acceder a la base de datos</string>
+    <string name="contacto_no_encontrado">El contacto ya no está en la agenda</string>
 </resources>

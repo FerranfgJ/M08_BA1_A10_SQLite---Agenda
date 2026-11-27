@@ -22,7 +22,9 @@ class ContactoAdapter(context: Context, contactos: ArrayList<Contacto>) :
             val subtitulo = fila.findViewById<TextView>(R.id.txtTelefono)
             nombre.text = contacto.nombreCompleto()
 
-            if (contacto.telefono.isNotEmpty()) {
+            if (contacto.telefono.isNotEmpty() && contacto.correo.isNotEmpty()) {
+                subtitulo.text = "${contacto.telefono}\n${contacto.correo}"
+            } else if (contacto.telefono.isNotEmpty()) {
                 subtitulo.text = contacto.telefono
             } else if (contacto.correo.isNotEmpty()) {
                 subtitulo.text = contacto.correo

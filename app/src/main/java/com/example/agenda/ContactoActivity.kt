@@ -2,6 +2,7 @@ package com.example.agenda
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -13,18 +14,36 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class ContactoActivity : AppCompatActivity() {
+    private lateinit var miAgenda: MiAgendaBBDD
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_detalle)
 
-        val contacto = IntentCompat.getSerializableExtra(intent, EXTRA_CONTACTO, Contacto::class.java)
-        val posicion = intent.getIntExtra(EXTRA_POSICION, -1)
+        miAgenda = MiAgendaBBDD(this)
+        val id = intent.getLongExtra(EXTRA_ID, 0L)
+        val contacto: Contacto?
+        if (id == 0L) {
+            contacto = null
+        } else {
+            try {
+                contacto = miAgenda.leerContacto(id)
+            } catch (_: SQLiteException) {
+                mostrarError()
+                finish()
+                return
+            }
+            if (contacto == null) {
+                Toast.makeText(this, R.string.contacto_no_encontrado, Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
+        }
         val nombre = findViewById<EditText>(R.id.edtNombre)
         val apellido = findViewById<EditText>(R.id.edtApellido)
         val telefono = findViewById<EditText>(R.id.edtTelefono)
@@ -45,7 +64,7 @@ class ContactoActivity : AppCompatActivity() {
                 direccion.setText(contacto.direccion)
                 fecha.setText(contacto.fechaN)
             }
-            eliminar.setOnClickListener { confirmarEliminacion(contacto, posicion) }
+            eliminar.setOnClickListener { confirmarEliminacion(contacto) }
         }
 
         findViewById<Button>(R.id.btnAceptar).setOnClickListener {
@@ -60,13 +79,10 @@ class ContactoActivity : AppCompatActivity() {
                     telefono = telefono.text.toString().trim(),
                     correo = correo.text.toString().trim(),
                     direccion = direccion.text.toString().trim(),
-                    fechaN = fecha.text.toString().trim()
+                    fechaN = fecha.text.toString().trim(),
+                    id = id
                 )
-                val resultado = Intent()
-                resultado.putExtra(EXTRA_CONTACTO, datos)
-                resultado.putExtra(EXTRA_POSICION, posicion)
-                setResult(RESULT_OK, resultado)
-                finish()
+                guardarContacto(datos)
             }
         }
 
@@ -93,17 +109,30 @@ class ContactoActivity : AppCompatActivity() {
         }
     }
 
-    private fun confirmarEliminacion(contacto: Contacto, posicion: Int) {
+    private fun guardarContacto(contacto: Contacto) {
+        try {
+            if (miAgenda.guardarContacto(contacto)) {
+                finish()
+            } else {
+                Toast.makeText(this, R.string.contacto_no_encontrado, Toast.LENGTH_SHORT).show()
+            }
+        } catch (_: SQLiteException) {
+            mostrarError()
+        }
+    }
+
+    private fun confirmarEliminacion(contacto: Contacto) {
         AlertDialog.Builder(this)
             .setTitle(R.string.eliminar_contacto)
             .setMessage(getString(R.string.confirmar_eliminar, contacto.nombreCompleto()))
             .setNegativeButton(R.string.cancelar, null)
             .setPositiveButton(R.string.eliminar) { _, _ ->
-                val resultado = Intent()
-                resultado.putExtra(EXTRA_POSICION, posicion)
-                resultado.putExtra(EXTRA_ELIMINAR, true)
-                setResult(RESULT_OK, resultado)
-                finish()
+                try {
+                    miAgenda.eliminarContacto(contacto.id)
+                    finish()
+                } catch (_: SQLiteException) {
+                    mostrarError()
+                }
             }
             .show()
     }
@@ -125,9 +154,16 @@ class ContactoActivity : AppCompatActivity() {
         }
     }
 
+    private fun mostrarError() {
+        Toast.makeText(this, R.string.error_base_datos, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onDestroy() {
+        miAgenda.close()
+        super.onDestroy()
+    }
+
     companion object {
-        const val EXTRA_CONTACTO = "com.example.agenda.CONTACTO"
-        const val EXTRA_POSICION = "com.example.agenda.POSICION"
-        const val EXTRA_ELIMINAR = "com.example.agenda.ELIMINAR"
+        const val EXTRA_ID = "com.example.agenda.ID_CONTACTO"
     }
 }
